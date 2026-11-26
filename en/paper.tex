@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Qcal}{\mathcal{Q}}
+
+\title{A Linear Lower Bound on the Facility Advantage in the One-Round Discrete Voronoi Game on a Line}
+\author{NVWA-SVG\thanks{GitHub: \url{https://github.com/NVWA-SVG/voronoi-facility-advantage}. Prepared with AI-assisted mathematical exploration and verification.}}
+\date{November 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the one-round discrete Voronoi game on the real line, a leader $\Pcal$ places $k$ facilities and a follower $\Qcal$ responds with $\ell$ facilities to compete for a finite multiset $V \subset \R$ of $n$ voters, with ties broken in favor of $\Pcal$. The \emph{facility advantage} $k^*(\ell)$ is the smallest $k$ such that $\Pcal$ guarantees at least $n/2$ voters on every instance $V$. Recently, Maharaj (arXiv:2609.24936v1, 2026) proved $k^*(\ell) \le 2\ell - 1$, verified $k^*(\ell) \ge \ell + 1$ for $2 \le \ell \le 6$, and conjectured that $k^*(\ell) = \ell + 1$ for all $\ell \ge 2$.
+
+We refute this conjecture by proving that for every positive integer $m$,
+\[
+k^*(2m) \;\ge\; \left\lceil \frac{9m}{4} \right\rceil \;=\; \left\lceil \frac{9}{8}\cdot 2m \right\rceil.
+\]
+In particular, $k^*(10) \ge 12 > 11$, witnessed by an explicit 45-voter instance consisting of five well-separated copies of Maharaj's 9-voter base instance, and asymptotically $\liminf_{\ell \to \infty} k^*(\ell)/\ell \ge 9/8 > 1$. Our proof is elementary, self-contained, and accompanied by exact rational and continuum cell-decomposition verification scripts.
+\end{abstract}
+
+\section{Introduction}
+
+Let $V \subset \R$ be a finite multiset of $n = |V|$ points, called \emph{voters}. In the one-round discrete Voronoi game on a line (equivalently, the absolute $(\ell \mid k)$-centroid problem on a path with unit demands~\cite{SW2009}), player $\Pcal$ first chooses a set $P \subset \R$ of $k$ facility locations, and player $\Qcal$ then chooses a set $Q \subset \R$ of $\ell$ facility locations. A voter $v \in V$ is won by $\Pcal$ if $\dist(v, P) \le \dist(v, Q)$ and strictly won by $\Qcal$ if $\dist(v, Q) < \dist(v, P)$, where $\dist(v, X) := \min_{x \in X} |v - x|$. Player $\Pcal$ wins the game if $\Pcal$ retains at least $n/2$ voters; equivalently, $\Qcal$ wins if $\Qcal$ strictly captures more than $n/2$ voters.
+
+The value of the game is
+\[
+\Gamma_{k,\ell}(V) \;:=\; \max_{\substack{P \subset \R \\ |P|=k}}\;\min_{\substack{Q \subset \R \\ |Q|=\ell}} \bigl|\{v \in V : \dist(v,P) \le \dist(v,Q)\}\bigr|,
+\]
+and the \emph{facility advantage} $k^*(\ell)$ is the least integer $k \ge 1$ such that $\Gamma_{k,\ell}(V) \ge |V|/2$ for every finite multiset $V \subset \R$.
+
+In a recent paper, Maharaj~\cite{Maharaj2026} established the upper bound $k^*(\ell) \le 2\ell - 1$ for all $\ell \ge 1$, proved $k^*(1) = 1$ and $k^*(2) = 3$, and constructed integer-position instances $F(\ell)$ proving $k^*(\ell) \ge \ell + 1$ for $2 \le \ell \le 6$. Based on exhaustive search within a family of single-cluster integer instances, Maharaj posed the following conjecture.
+
+\medskip
+\noindent\textbf{Conjecture 1 (\cite{Maharaj2026}).} \emph{For every $\ell \ge 2$, $k^*(\ell) = \ell + 1$.}
+\medskip
+
+We show that this conjecture is false. By taking $m$ well-separated translates of the 9-voter gadget $V_1 = F(2) = \{0,0,1,2,3,3,4,5,5\}$ and proving a uniform linear lower bound on $\Qcal$'s 2-facility response on $V_1$, we obtain $k^*(2m) \ge \lceil 9m/4 \rceil$ for all $m \ge 1$. This refutes Conjecture~1 at $\ell = 10$ ($k^*(10) \ge 12 > 11$), for every even $\ell \ge 10$, and (by monotonicity of $k^*$) for every odd $\ell \ge 19$. Moreover, it establishes that the asymptotic facility advantage ratio satisfies $\liminf_{\ell \to \infty} k^*(\ell)/\ell \ge 9/8$, separating it strictly from $1$.
+
+\section{A Linear Lower Bound on the 9-Voter Gadget}
+
+Let $V_1$ denote the 9-voter multiset on $\{0,1,2,3,4,5\}$ with multiplicities $(2,1,1,2,1,2)$, i.e.,
+\[
+V_1 \;=\; \{0, 0, 1, 2, 3, 3, 4, 5, 5\}.
+\]
+For any finite set $P \subset \R$ and any $Q \subset \R$, let
+\[
+L(V_1; P, Q) \;:=\; \bigl|\{v \in V_1 : \dist(v, Q) < \dist(v, P)\}\bigr|
+\]
+be the number of voters of $V_1$ strictly captured by $\Qcal$ (with $\dist(v,\emptyset) := +\infty$). For each integer $k \ge 0$, define
+\[
+g(k) \;:=\; \inf_{\substack{P \subset \R \\ |P| = k}} \; \sup_{\substack{Q \subset \R \\ |Q| = 2}} L(V_1; P, Q).
+\]
+
+\begin{lemma}[Linear Lower Bound on $V_1$]\label{lem:gadget}
+For every integer $k \ge 0$,
+\[
+g(k) \;\ge\; 9 - 2k.
+\]
+More precisely, $g(0)=9$, $g(1)=7$, $g(2)=5$, $g(3)=3$, $g(4)=2$, $g(5)=1$, and $g(k)=0$ for $k \ge 6$.
+\end{lemma}
+
+\begin{proof}
+We verify $g(k) \ge 9 - 2k$ for each $k \ge 0$. Fix an arbitrary placement $P \subset \R$ with $|P| = k$. Voters lying on $P$ are \emph{absorbed} by $\Pcal$; all remaining voters lie in the open gaps of $\R \setminus P$.
+
+\begin{itemize}
+\item \emph{Case $k = 0$:} Any single facility $q_1 \in \R$ captures all $9$ voters of $V_1$, so $g(0) = 9 = 9 - 2(0)$.
+
+\item \emph{Case $k = 1$:} Write $P = \{p_1\}$. Since every position in $V_1$ has multiplicity at most $2$, at most $2$ voters are absorbed at $p_1$, leaving at least $7$ unabsorbed voters in $(-\infty, p_1) \cup (p_1, +\infty)$. Choosing $\varepsilon > 0$ smaller than $\min\{|v - p_1| : v \in V_1,\ v \neq p_1\}$ and setting $Q = \{p_1 - \varepsilon, p_1 + \varepsilon\}$, every voter $v < p_1$ satisfies $|v - (p_1 - \varepsilon)| < |v - p_1|$, and every voter $v > p_1$ satisfies $|v - (p_1 + \varepsilon)| < |v - p_1|$. Thus $\Qcal$ captures all unabsorbed voters, giving $g(1) \ge 7 = 9 - 2(1)$.
+
+\item \emph{Case $k = 2$:} By Theorem~4.2 of~\cite{Maharaj2026}, $\Gamma_{2,2}(V_1) = 4$, so for every $P \subset \R$ of size $2$ there exists $Q \subset \R$ of size $2$ with $L(V_1; P, Q) \ge 9 - 4 = 5 = 9 - 2(2)$. (An independent, self-contained proof over all continuous $(p_1, p_2) \in \R^2$ via a 91-cell exact rational decomposition is verified in Section~\ref{sec:verification}.)
+
+\item \emph{Case $k = 3$:} We distinguish two subcases.
+\begin{enumerate}
+    \item If $P = \{0, 3, 5\}$, choose $Q = \{3/2, 4\}$. Then $\dist(1, Q) = \dist(2, Q) = 1/2 < 1 = \dist(1, P) = \dist(2, P)$, and $\dist(4, Q) = 0 < 1 = \dist(4, P)$. Hence $\Qcal$ captures $\{1, 2, 4\}$ (weight $3$).
+    \item If $P \neq \{0, 3, 5\}$, then at least one of the three multiplicity-2 positions $\{0, 3, 5\}$ is not in $P$; call it $v^*$. Since the remaining positions $\{1, 2, 4\}$ each have multiplicity $1$, $P$ absorbs at most $2 + 2 + 1 = 5$ voters, leaving at least $4$ unabsorbed voters including $v^*$ (weight $2$). If there exists an unabsorbed voter $u$ lying in a gap of $\R \setminus P$ distinct from the gap $G^*$ containing $v^*$, then $Q = \{v^*, u\}$ captures at least $v^*$ and $u$ (total weight $\ge 2 + 1 = 3$). Otherwise, all $\ge 4$ unabsorbed voters lie in the single gap $G^*$: if $G^*$ is an outer gap $(-\infty, p_{\min})$ or $(p_{\max}, +\infty)$, a single facility $q_1 = p_{\min} - \varepsilon$ or $p_{\max} + \varepsilon$ captures all $\ge 4$ voters; if $G^* = (a, b)$ is an inner gap, two facilities $Q = \{a + \varepsilon, b - \varepsilon\}$ (with $0 < \varepsilon < \min_{v \in V_1 \cap (a,b)} \min(v-a, b-v)$) satisfy $\dist(v, Q) < \min(v-a, b-v) = \dist(v, P)$ for every $v \in V_1 \cap (a, b)$, capturing all $\ge 4$ voters.
+\end{enumerate}
+Thus $g(3) \ge 3 = 9 - 2(3)$.
+
+\item \emph{Case $k = 4$:} Since $V_1$ has $6$ distinct voter positions, at least $2$ distinct positions $u, v \in V_1 \setminus P$ are unabsorbed. Placing $Q = \{u, v\}$ captures at least those two voters, so $g(4) \ge 2 > 1 = 9 - 2(4)$.
+
+\item \emph{Case $k \ge 5$:} Trivially $g(k) \ge 0 > 9 - 2k$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Multi-Copy Construction and Decoupling}
+
+For any integer $m \ge 1$, let $c_t := 1000(t - 1)$ for $t = 1, \dots, m$, and define the $9m$-voter multiset
+\[
+V^{(m)} \;:=\; \bigsqcup_{t=1}^{m} (V_1 + c_t),
+\]
+so that the $t$-th copy $V_1 + c_t$ lies inside the interval $[c_t, c_t + 5]$.
+
+\begin{lemma}[Decoupling]\label{lem:decouple}
+Let $P \subset \R$ be any finite set of $k$ facilities. Partition $\R$ into $m$ disjoint intervals $I_1, \dots, I_m$ by setting
+\[
+I_1 = (-\infty, 500), \quad I_t = [c_t - 500, c_t + 500) \text{ for } 2 \le t \le m-1, \quad I_m = [c_m - 500, +\infty),
+\]
+and let $P_t := P \cap I_t$ and $k_t := |P_t|$ (so $\sum_{t=1}^{m} k_t = k$). Then there exists a set $Q = \bigcup_{t=1}^{m} Q_t \subset \R$ with $|Q_t| \le 2$ (hence $|Q| \le 2m$) such that for every $t \in \{1, \dots, m\}$,
+\[
+\bigl|\{v \in V_1 + c_t : \dist(v, Q_t) < \dist(v, P)\}\bigr| \;\ge\; g(k_t).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $t \in \{1, \dots, m\}$. Every facility $p \in P \setminus P_t$ lies outside $I_t$, hence satisfies $|v - p| \ge 495$ for every voter $v \in V_1 + c_t \subset [c_t, c_t + 5]$.
+
+If $P_t$ contains no facility in $[c_t - 10, c_t + 15]$, then every facility of $P$ (both inside $P_t$ and outside $P_t$) is at distance strictly greater than $10$ from every voter in $V_1 + c_t$. Setting $Q_t = \{c_t + 5/2\}$ gives $|v - (c_t + 5/2)| \le 5/2 < 10 < \dist(v, P)$ for all $v \in V_1 + c_t$, capturing all $9 \ge g(k_t)$ voters of copy $t$.
+
+Otherwise, $P_t \cap [c_t - 10, c_t + 15] \neq \emptyset$. Consider an optimal 2-facility response $Q_t$ against $P_t$ on the isolated copy $V_1 + c_t$, achieving at least $g(k_t)$ voters:
+\begin{itemize}
+\item Every inner gap $(a, b)$ of $P_t$ is also an inner gap of $P$, because $P \setminus P_t$ lies outside $I_t$ and cannot intersect $(a, b) \subset I_t$. Any facility $q \in Q_t \cap (a, b)$ therefore captures the exact same subset of $V_1 + c_t$ against $P$ as against $P_t$.
+\item Suppose $q \in Q_t$ targets the right outer gap $(p_{\max}, +\infty)$ of $P_t$, where $p_{\max} = \max P_t$. For this gap to contain voters of $V_1 + c_t$, we must have $p_{\max} < c_t + 5$. Since $P_t \cap [c_t - 10, c_t + 15] \neq \emptyset$, it follows that $p_{\max} \ge c_t - 10$. Choosing $q = p_{\max} + \varepsilon$ with $\varepsilon > 0$ sufficiently small yields $|v - q| < 15 < 495 \le \dist(v, P \setminus P_t)$ for every voter $v \in (V_1 + c_t) \cap (p_{\max}, +\infty)$, while $|v - q| < |v - p_{\max}| = \dist(v, P_t)$. Thus $q$ captures the entire right outer gap against $P$.
+\item The left outer gap $(-\infty, p_{\min})$ of $P_t$ is handled symmetrically.
+\end{itemize}
+Hence $Q_t$ captures at least $g(k_t)$ voters of $V_1 + c_t$ against the full set $P$.
+\end{proof}
+
+\begin{theorem}[Linear Lower Bound on $k^*(\ell)$]\label{thm:main}
+For every integer $m \ge 1$,
+\[
+k^*(2m) \;\ge\; \left\lceil \frac{9m}{4} \right\rceil.
+\]
+Consequently, for all $\ell \ge 2$,
+\[
+k^*(\ell) \;\ge\; \left\lceil \frac{9}{4}\left\lfloor \frac{\ell}{2} \right\rfloor \right\rceil,
+\qquad\text{and}\qquad
+\liminf_{\ell \to \infty} \frac{k^*(\ell)}{\ell} \;\ge\; \frac{9}{8}.
+\]
+\end{theorem}
+
+\begin{proof}
+Consider the instance $V^{(m)}$ with $|V^{(m)}| = 9m$ and $\ell = 2m$. Let $k$ be any positive integer with $k < 9m/4$, and let $P \subset \R$ be any placement of $k$ facilities by $\Pcal$. Applying Lemma~\ref{lem:decouple} and Lemma~\ref{lem:gadget}, there exists a placement $Q \subset \R$ of at most $2m$ facilities by $\Qcal$ that strictly captures at least
+\[
+\sum_{t=1}^{m} g(k_t) \;\ge\; \sum_{t=1}^{m} (9 - 2k_t) \;=\; 9m - 2\sum_{t=1}^{m} k_t \;=\; 9m - 2k
+\]
+voters of $V^{(m)}$. Since $k < 9m/4$, we have
+\[
+9m - 2k \;>\; 9m - \frac{9m}{2} \;=\; \frac{9m}{2} \;=\; \frac{|V^{(m)}|}{2}.
+\]
+Therefore $\Gamma_{k, 2m}(V^{(m)}) < |V^{(m)}|/2$, so $\Pcal$ loses against $2m$ facilities for every $k < 9m/4$. Since $k = \lceil 9m/4 \rceil - 1 < 9m/4$, it follows that $k^*(2m) \ge \lceil 9m/4 \rceil$. Monotonicity of $k^*(\ell)$ in $\ell$ (adding an unused facility to $\Qcal$ cannot help $\Pcal$) yields $k^*(\ell) \ge k^*(2\lfloor \ell/2 \rfloor) \ge \lceil \frac{9}{4}\lfloor \ell/2 \rfloor \rceil$.
+\end{proof}
+
+\begin{corollary}[Refutation of Conjecture~1 of~\cite{Maharaj2026}]
+Conjecture~1 of~\cite{Maharaj2026} ($k^*(\ell) = \ell + 1$ for all $\ell \ge 2$) is false. In particular:
+\begin{itemize}
+\item For $\ell = 10$ ($m = 5$), the 45-voter instance $V^{(5)}$ satisfies $\Gamma_{11, 10}(V^{(5)}) \le 22 < 22.5$, proving $k^*(10) \ge 12 > 11$.
+\item Conjecture~1 fails for every even $\ell \ge 10$ and every odd $\ell \ge 19$.
+\end{itemize}
+\end{corollary}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $\ell = 2m$ & $|V^{(m)}| = 9m$ & Conjecture ($\ell + 1$) & Lower bound $\lceil 9m/4 \rceil$ & Refutes Conj.~1? \\
+\midrule
+1 & 2 & 9 & 3 & 3 & no \\
+2 & 4 & 18 & 5 & 5 & no \\
+3 & 6 & 27 & 7 & 7 & no \\
+4 & 8 & 36 & 9 & 9 & no \\
+5 & 10 & 45 & 11 & 12 & \textbf{yes} \\
+6 & 12 & 54 & 13 & 14 & \textbf{yes} \\
+7 & 14 & 63 & 15 & 16 & \textbf{yes} \\
+8 & 16 & 72 & 17 & 18 & \textbf{yes} \\
+9 & 18 & 81 & 19 & 21 & \textbf{yes} \\
+10 & 20 & 90 & 21 & 23 & \textbf{yes} \\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds $k^*(2m) \ge \lceil 9m/4 \rceil$ from Theorem~\ref{thm:main} compared against Conjecture~1 of~\cite{Maharaj2026}.}
+\end{table}
+
+\section{Independent Verification}\label{sec:verification}
+
+To ensure that Lemma~\ref{lem:gadget} and Theorem~\ref{thm:main} rely on no floating-point approximation or hidden assumptions, we provide two zero-dependency Python~3 verification scripts using exact integer/rational arithmetic:
+\begin{enumerate}
+\item \texttt{code/verify\_continuum.py}: partitions $\R$ into the $13$ atomic regions determined by $\{0,1,2,3,4,5\}$ and checks all $\binom{13+1}{2} = 91$ continuous cells $(R_1, R_2)$ of $\{(p_1, p_2) \in \R^2 : p_1 \le p_2\}$ using the monotone infimum gap-width bound, proving $g(2) \ge 5$ directly over the continuum $\R^2$ without invoking half-integer discretization.
+\item \texttt{code/verify\_exact.py}: evaluates the exact Spoerhase--Wirth marginal sum in \texttt{fractions.Fraction} arithmetic over the half-integer grid $\frac{1}{2}\Z \cap [-1, 6]$ for all $k \in \{0, \dots, 6\}$, confirming $g(k) = (9, 7, 5, 3, 2, 1, 0)$, and exhaustively checks all $37$ sorted allocations $(k_1,\dots,k_5)$ summing to $k = 11$ for $m = 5$, confirming that $\Qcal$ captures at least $23 > 22.5$ voters in every case.
+\end{enumerate}
+
+\begin{remark}[Open Questions]
+Combined with the upper bound $k^*(\ell) \le 2\ell - 1$ of~\cite{Maharaj2026}, the asymptotic facility advantage constant $c^* := \lim_{\ell \to \infty} k^*(\ell)/\ell$ (if it exists) now satisfies $9/8 \le c^* \le 2$. Determining $c^*$, and deciding whether $k^*(3) = 4$ or $5$, remain open.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Maharaj2026}
+T.~Maharaj, \emph{The Facility Advantage in the One-Round Discrete Voronoi Game on a Line}, arXiv:2609.24936v1, September 2026.
+
+\bibitem{SW2009}
+J.~Spoerhase and H.-C.~Wirth, \emph{$(r,p)$-centroid problems on paths and trees}, Theoretical Computer Science \textbf{410}(47--49) (2009), 5128--5137.
+\end{thebibliography}
+
+\end{document}
