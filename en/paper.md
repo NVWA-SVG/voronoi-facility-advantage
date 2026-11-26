@@ -1,7 +1,8 @@
 # A Linear Lower Bound on the Facility Advantage in the One-Round Discrete Voronoi Game on a Line
 
-**Author:** [NVWA-SVG](https://github.com/NVWA-SVG)  
-**Date:** November 26, 2026
+**Author:** [NVWA-SVG](https://github.com/NVWA-SVG) *(AI-assisted research and verification)*  
+**Date:** November 26, 2026  
+> **Disclaimer:** Prepared with AI assistance for mathematical exploration, proof drafting, and code verification. All citations to prior work are for academic discussion only; if any material inadvertently raises copyright or attribution concerns, please contact the author for immediate revision or removal.
 
 > **Abstract.** In the one-round discrete Voronoi game on the real line, a leader $\mathcal{P}$ places $k$ facilities and a follower $\mathcal{Q}$ responds with $\ell$ facilities to compete for a finite multiset $V \subset \mathbb{R}$ of $n$ voters, with ties broken in favor of $\mathcal{P}$. The *facility advantage* $k^*(\ell)$ is the smallest $k$ such that $\mathcal{P}$ guarantees at least $n/2$ voters on every instance $V$. Recently, Maharaj ([arXiv:2609.24936v1](https://arxiv.org/abs/2609.24936v1), 2026) proved $k^*(\ell) \le 2\ell - 1$, verified $k^*(\ell) \ge \ell + 1$ for $2 \le \ell \le 6$, and conjectured that $k^*(\ell) = \ell + 1$ for all $\ell \ge 2$.
 >

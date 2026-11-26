@@ -1,7 +1,8 @@
 # A Linear Lower Bound on the Facility Advantage in the One-Round Discrete Voronoi Game on a Line
 
-**Author / 作者:** [NVWA-SVG](https://github.com/NVWA-SVG)  
-*Research note with AI-assisted discovery and verification.*
+**Author / 作者:** [NVWA-SVG](https://github.com/NVWA-SVG) *(AI-assisted research note / AI 辅助研究手稿)*  
+> **Disclaimer / 声明：** This repository was created with AI assistance for mathematical exploration, proof drafting, and code verification. All references to prior work (including [arXiv:2609.24936v1](https://arxiv.org/abs/2609.24936v1)) are for academic discussion only; if any content inadvertently infringes upon copyright or attribution rights, please open an Issue or contact the repository owner for prompt revision or removal.  
+> 本仓库在数学探索、证明撰写与代码验证过程中使用了 AI 辅助。文中对已有文献（包括 [arXiv:2609.24936v1](https://arxiv.org/abs/2609.24936v1)）的引用仅用于学术讨论；若有任何内容不慎涉及侵权或署名疏漏，请通过 Issue 联系，仓库维护者将第一时间修改或删除。
 
 | Manuscript / 手稿 | Markdown | LaTeX |
 | --- | --- | --- |
